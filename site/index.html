@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Market Skill Tracker</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/chart.umd.js"></script>
+</head>
+<body>
+<header>
+  <h1>Job Market Skill Tracker</h1>
+  <p class="sub">Which skills and roles are most requested for AI and telecom jobs, by country.</p>
+</header>
+
+<div id="demo-banner" class="banner" hidden>
+  Demo data: these numbers are synthetic. Real data replaces them after the first collection run.
+</div>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="filters">
+    <label>Country
+      <select id="country"></select>
+    </label>
+    <label>Role
+      <select id="role"></select>
+    </label>
+    <label>Skill group
+      <select id="group"></select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Most requested skills</h2>
+    <p class="hint">Share of postings that mention the skill.</p>
+    <div class="chart-box tall"><canvas id="skills-chart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Country comparison</h2>
+    <p class="hint">Share of postings per skill. Darker means more demand. Uses the role and group filters.</p>
+    <div class="table-wrap"><table id="heatmap"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Roles</h2>
+    <p class="hint">Number of postings found for each role.</p>
+    <div class="chart-box"><canvas id="roles-chart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Rising skills</h2>
+    <p class="hint">Share of postings per month, all countries. Shows the skills that grew most.</p>
+    <div class="chart-box"><canvas id="trend-chart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>My gap</h2>
+    <p class="hint">Tap the skills you already have. The list below shows the most requested skills you are missing, for the selected country and role.</p>
+    <div id="chips" class="chips"></div>
+    <div id="gap" class="gap"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="footer-note"></p>
+  <p>Source: Adzuna job postings. Skills are found with keyword rules on the posting text, so counts are a lower bound.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
