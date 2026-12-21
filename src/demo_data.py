@@ -46,7 +46,9 @@ FAMILIES = {
     "Machine Learning Engineer": {"PyTorch": .55, "TensorFlow": .3, "MLOps": .3, "Model Deployment": .3, "Deep Learning": .45, "Kubernetes": .25, "CI/CD": .25},
     "Data Scientist": {"SQL": .6, "scikit-learn": .45, "Statistics": .5, "Pandas": .5, "A/B Testing": .25, "Power BI": .2, "Time Series": .2},
     "AI Research Scientist": {"PyTorch": .7, "Deep Learning": .65, "Research": .75, "Transformers": .4, "Reinforcement Learning": .25, "CUDA": .2},
-    "LLM Engineer": {"LLM": .9, "RAG": .55, "Fine-tuning": .45, "Prompt Engineering": .4, "Transformers": .5, "LangChain": .35, "Vector Databases": .35, "Hugging Face": .35, "AI Agents": .3, "Generative AI": .5, "LLM APIs": .3},
+    "LLM / GenAI Engineer": {"LLM": .9, "RAG": .55, "Fine-tuning": .45, "Prompt Engineering": .4, "Transformers": .5, "LangChain": .35, "Vector Databases": .35, "Hugging Face": .35, "AI Agents": .3, "Generative AI": .5, "LLM APIs": .3},
+    "AI Engineer": {"LLM": .5, "Generative AI": .4, "PyTorch": .35, "Docker": .35, "REST APIs": .3, "Hugging Face": .25, "LLM APIs": .25, "RAG": .3, "Deep Learning": .3},
+    "AI Agent Engineer": {"AI Agents": .9, "LLM": .8, "LangChain": .5, "RAG": .45, "Prompt Engineering": .45, "LLM APIs": .4, "REST APIs": .35, "Vector Databases": .3},
     "NLP Engineer": {"NLP": .85, "Transformers": .5, "Hugging Face": .4, "PyTorch": .5, "LLM": .45, "Deep Learning": .4},
     "Computer Vision Engineer": {"Computer Vision": .9, "PyTorch": .6, "C++": .4, "CUDA": .3, "Deep Learning": .6, "Edge AI": .15},
     "MLOps Engineer": {"MLOps": .8, "Kubernetes": .6, "CI/CD": .55, "Docker": .6, "Model Deployment": .5, "Airflow": .3, "GCP": .25, "Azure": .25},
@@ -62,6 +64,15 @@ TILT = {
     "gb": {"Agile": 1.5, "Databricks": 1.3, "Responsible AI": 1.6},
     "us": {"LLM": 1.4, "RAG": 1.5, "AI Agents": 1.6, "AWS": 1.3, "Generative AI": 1.5, "LLM APIs": 1.5},
 }
+# How many postings each role gets (relative), and whether it grows (>1) or shrinks (<1) over time.
+ROLE_WEIGHT = {"Machine Learning Engineer": 1.6, "AI Engineer": 1.5, "Data Scientist": 1.4, "Data Engineer": 1.3,
+               "LLM / GenAI Engineer": 1.0, "AI Agent Engineer": 0.5, "MLOps Engineer": 0.7, "NLP Engineer": 0.5,
+               "Computer Vision Engineer": 0.6, "AI Research Scientist": 0.5, "Wireless Engineer": 0.5,
+               "Telecom AI Engineer": 0.25}
+ROLE_GROWTH = {"Machine Learning Engineer": 1.5, "AI Engineer": 1.9, "Data Scientist": 0.8, "Data Engineer": 1.2,
+               "LLM / GenAI Engineer": 2.3, "AI Agent Engineer": 3.2, "MLOps Engineer": 1.7, "NLP Engineer": 1.0,
+               "Computer Vision Engineer": 1.2, "AI Research Scientist": 1.5, "Wireless Engineer": 1.3,
+               "Telecom AI Engineer": 1.8}
 # Skills that grow over time in the demo (a trend to look at).
 GROWTH = {"LLM": 2.2, "RAG": 3.0, "AI Agents": 4.0, "Generative AI": 1.8, "LangChain": 2.5}
 
@@ -98,8 +109,9 @@ def main():
         # US has more postings than the others
         size = JOBS_PER_COUNTRY_ROLE * {"us": 3, "gb": 2, "de": 1.5}.get(country, 1)
         for role in ROLES.values():
-            for i in range(int(size)):
-                months_ago = rng.uniform(0, 6)
+            k = ROLE_GROWTH.get(role, 1.0)  # k > 1 puts more postings in recent months
+            for i in range(int(size * ROLE_WEIGHT.get(role, 1.0))):
+                months_ago = 6 * rng.random() ** k
                 created = today - timedelta(days=int(months_ago * 30.4))
                 job = {
                     "source": "demo", "job_id": f"{country}-{role}-{i}", "country": country, "role": role,

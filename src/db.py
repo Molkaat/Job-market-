@@ -2,6 +2,7 @@
 import sqlite3
 
 from config import DB_PATH
+from roles import normalize_title
 from skills import extract_skills
 
 SCHEMA = """
@@ -39,7 +40,8 @@ def add_job(con, job):
     """Insert one job and its skills. Returns True if it was new."""
     cur = con.execute(
         "INSERT OR IGNORE INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?)",
-        (job["source"], job["job_id"], job["country"], job["role"], job.get("title"),
+        (job["source"], job["job_id"], job["country"],
+         normalize_title(job.get("title"), job["role"]), job.get("title"),
          job.get("company"), job.get("location"), job.get("created"),
          job.get("description"), job.get("collected_at")),
     )
@@ -54,8 +56,11 @@ def add_job(con, job):
 
 
 def reextract_skills(con):
-    """Recompute skills for all stored jobs (use after improving the skill rules)."""
+    """Recompute skills and roles for all stored jobs (use after improving the rules)."""
     con.execute("DELETE FROM job_skills")
+    for job_id, source, title, role in con.execute("SELECT job_id, source, title, role FROM jobs").fetchall():
+        con.execute("UPDATE jobs SET role=? WHERE source=? AND job_id=?",
+                    (normalize_title(title, role), source, job_id))
     rows = con.execute("SELECT source, job_id, title, description FROM jobs").fetchall()
     for source, job_id, title, desc in rows:
         text = f"{title or ''}. {desc or ''}"

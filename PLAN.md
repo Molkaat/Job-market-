@@ -22,11 +22,11 @@ Job APIs → Clean and dedupe → Skill extraction → SQLite → Static web das
 
 ## Dashboard views
 
-1. Top skills (share of postings), filter by country and role
-2. Country comparison table (skill x country, shaded by share)
-3. Top roles per country
-4. Trend of the rising skills over time
-5. Gap view: tick the skills I have, see the most requested ones I am missing
+1. Trending roles: ranked list with postings, growth badge and a small trend line
+2. Tap a role to see its top skills (must have, common, nice to have) and a country comparison
+3. Fastest rising skills
+4. My skills: tick what I have, see how many of each role's top skills I cover
+5. Filters: country, role search, sort by postings or growth
 
 ## Steps
 

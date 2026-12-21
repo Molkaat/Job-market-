@@ -1,6 +1,6 @@
 # Job Market Skill Tracker
 
-Which skills and roles are most requested for AI and telecom jobs, by country
+Which AI and telecom roles are trending, and the top skills each role asks for, by country
 (France, Germany, Switzerland, UK, US). See [PLAN.md](PLAN.md) for the full plan.
 
 Adzuna API → SQLite → skill extraction → static dashboard (`site/`)
@@ -46,15 +46,17 @@ and publishes the site.
 |---|---|
 | `src/collect.py` | Pull postings from Adzuna |
 | `src/skills.py` | Skill list and keyword rules (edit this to add skills) |
+| `src/roles.py` | Groups raw job titles into roles (edit this to add roles) |
 | `src/db.py` | SQLite storage |
 | `src/build_site.py` | Database → `site/data.json` |
 | `src/demo_data.py` | Synthetic demo postings |
-| `site/` | Dashboard (HTML, CSS, JS, Chart.js in `vendor/`) |
+| `site/` | Dashboard (plain HTML, CSS and JS, no libraries) |
 
 ## Limits
 
 - Adzuna gives a short text snippet, not the whole posting, so skill counts are a lower bound.
 - Searches are in English only.
+- Growth badges need about 6 weeks of data. Until then roles are ranked by number of postings.
 - API calls are limited. The collector uses at most 30 calls per run (`--max-calls`) and
   starts at a different search each day, so all countries and roles are covered over a few days.
 
