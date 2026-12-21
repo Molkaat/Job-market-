@@ -32,7 +32,7 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
-        run: python src/collect.py --pages 2
+        run: python src/collect.py --max-calls 30
       - name: Build site data
         run: python src/build_site.py
       - name: Save database and data

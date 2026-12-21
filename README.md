@@ -23,12 +23,12 @@ python -m http.server 8000 --directory site
 pip install -r requirements.txt
 export ADZUNA_APP_ID=your_id
 export ADZUNA_APP_KEY=your_key
-python src/collect.py --pages 2       # add --countries fr de to limit
+python src/collect.py --max-calls 5 --countries fr   # small test first (5 API calls)
 python src/build_site.py
 python -m http.server 8000 --directory site
 ```
 
-Real postings replace the demo numbers automatically. To remove any demo rows
+Each call returns up to 50 postings. Real postings replace the demo numbers automatically. To remove any demo rows
 from a local database: `python src/demo_data.py --clear`.
 
 ## Publish for free with GitHub Pages (daily update)
@@ -55,7 +55,8 @@ and publishes the site.
 
 - Adzuna gives a short text snippet, not the whole posting, so skill counts are a lower bound.
 - Searches are in English only.
-- Free API tiers have request limits. The collector pulls a few pages per run.
+- API calls are limited. The collector uses at most 30 calls per run (`--max-calls`) and
+  starts at a different search each day, so all countries and roles are covered over a few days.
 
 ## Tests
 
