@@ -23,6 +23,10 @@ from db import connect, add_job
 API = "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
 
 
+class Unavailable(Exception):
+    """The API did not answer properly after a few tries (server error, timeout)."""
+
+
 def fetch_page(country, page, query, app_id, app_key):
     params = {
         "app_id": app_id,
@@ -33,16 +37,27 @@ def fetch_page(country, page, query, app_id, app_key):
         "max_days_old": 30,
         "content-type": "application/json",
     }
-    r = requests.get(API.format(country=country, page=page), params=params, timeout=30)
-    if r.status_code == 429:
-        raise RuntimeError("Rate limit reached. Try again later or use a lower --max-calls.")
-    if r.status_code in (401, 403):
-        raise RuntimeError(
-            f"Adzuna refused the key (HTTP {r.status_code}). Check the id and key, "
-            "and whether your free calls are used up (see your Adzuna dashboard)."
-        )
-    r.raise_for_status()
-    return r.json().get("results", [])
+    problem = "unknown"
+    for attempt in range(3):
+        try:
+            r = requests.get(API.format(country=country, page=page), params=params, timeout=30)
+        except requests.RequestException as e:
+            problem = type(e).__name__
+        else:
+            if r.status_code == 429:
+                raise RuntimeError("Rate limit reached. Try again later or use a lower --max-calls.")
+            if r.status_code in (401, 403):
+                raise RuntimeError(
+                    f"Adzuna refused the key (HTTP {r.status_code}). Check the id and key, "
+                    "and whether your free calls are used up (see your Adzuna dashboard)."
+                )
+            if r.status_code < 400:
+                return r.json().get("results", [])
+            problem = f"HTTP {r.status_code}"
+            if r.status_code < 500:
+                break  # our request is wrong, retrying will not help
+        time.sleep(3 * (attempt + 1))  # server busy: wait a little and try again
+    raise Unavailable(problem)
 
 
 def to_job(item, country, role):
@@ -77,28 +92,44 @@ def main():
     searches = searches[start:] + searches[:start]
 
     con = connect()
-    calls = 0
+    calls = ok = failed_in_a_row = 0
     new_total = 0
     try:
         for country, query, role in searches:
             if calls + args.pages > args.max_calls:
                 break
             new = 0
-            for page in range(1, args.pages + 1):
-                calls += 1
-                results = fetch_page(country, page, query, app_id, app_key)
-                if not results:
+            try:
+                for page in range(1, args.pages + 1):
+                    calls += 1
+                    results = fetch_page(country, page, query, app_id, app_key)
+                    ok += 1
+                    if not results:
+                        break
+                    for item in results:
+                        new += add_job(con, to_job(item, country, role))
+                    time.sleep(1)  # be polite to the API
+                failed_in_a_row = 0
+            except Unavailable as e:
+                # Skip this search and go on with the next one
+                failed_in_a_row += 1
+                print(f"{country} | {role}: skipped ({e})")
+                if failed_in_a_row >= 3:
+                    print("Adzuna seems to be down. Stopping this run.")
                     break
-                for item in results:
-                    new += add_job(con, to_job(item, country, role))
-                time.sleep(1)  # be polite to the API
+                con.commit()
+                continue
             con.commit()
             new_total += new
-            print(f"{country} | {role}: {new} new")
+            if new or ok:
+                print(f"{country} | {role}: {new} new")
     except RuntimeError as e:
         con.commit()
         print(f"Stopped early: {e}")
+    con.commit()
     print(f"Done. {calls} API calls, {new_total} new postings.")
+    if calls and not ok:
+        sys.exit("No search worked in this run.")
 
 
 if __name__ == "__main__":
