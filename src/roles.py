@@ -12,18 +12,23 @@ _RULES = [
     ("NLP Engineer", r"\bnlp\b|natural language|speech|conversational|language model"),
     ("AI Research Scientist", r"research scientist|research engineer|applied scientist|researcher|\bphd\b|postdoc|scientist.*(ai|ml|machine|deep)"),
     ("Machine Learning Engineer", r"machine learning|\bml\b|deep learning"),
-    ("AI Engineer", r"\bai\b|artificial intelligence|\bia\b"),
-    ("Data Scientist", r"data scien|statistician"),
+    ("AI Engineer", r"\bai\b|artificial intelligence|\bia\b|\bki\b|k\u00fcnstliche intelligenz|intelligence artificielle"),
+    ("Data Scientist", r"data scien|datenwissenschaft|statistician"),
     ("Data Engineer", r"data engineer|etl|analytics engineer|big data|data platform|data architect"),
     ("Data Analyst", r"data analyst|business intelligence|\bbi\b|analytics"),
 ]
 _COMPILED = [(role, re.compile(rx, re.IGNORECASE)) for role, rx in _RULES]
 
 
-def normalize_title(title, fallback):
-    """Return the role for a posting title. Use fallback (the search term's role) if nothing matches."""
+def match_role(title):
+    """Return the role for a posting title, or None if the title looks unrelated to our roles."""
     text = title or ""
     for role, rx in _COMPILED:
         if rx.search(text):
             return role
-    return fallback
+    return None
+
+
+def normalize_title(title, fallback):
+    """Return the role for a posting title. Use fallback (the search term's role) if nothing matches."""
+    return match_role(title) or fallback

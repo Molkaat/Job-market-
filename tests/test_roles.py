@@ -33,5 +33,14 @@ class TestRoles(unittest.TestCase):
         self.check("Supervision Officer", "FALLBACK")
 
 
+    def test_unrelated_titles_have_no_role(self):
+        from roles import match_role
+        for t in ["Strategic Account Executive, London", "Acquisition Marketing Manager", "Technical Programme Manager"]:
+            self.assertIsNone(match_role(t), t)
+
+    def test_german_ai_title(self):
+        self.check("KI-Workflow-Spezialist:in (m/w/d)", "AI Engineer")
+
+
 if __name__ == "__main__":
     unittest.main()

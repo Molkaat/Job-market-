@@ -208,28 +208,31 @@
       .slice(0, TOP_SKILLS);
     const have = top.filter(([s]) => owned.has(s)).length;
 
+    // Job snippets are cut short, so exact shares are too low. Rank skills against each other instead.
+    const topP = top.length ? top[0][1] : 1;
     const tiers = [
-      ["Must have", top.filter(([, p]) => p >= 50)],
-      ["Common", top.filter(([, p]) => p >= 20 && p < 50)],
-      ["Nice to have", top.filter(([, p]) => p < 20)],
+      ["Most requested", top.slice(0, 3)],
+      ["Common", top.slice(3, 7)],
+      ["Also seen", top.slice(7)],
     ];
     let html = `<div class="role-body">
-      <div class="match">You have <strong>${have} of the top ${top.length}</strong> skills for this role. Tap a skill to mark it.</div>`;
+      <div class="match">You have <strong>${have} of the top ${top.length}</strong> skills for this role. Tap a skill to mark it.</div>
+      <p class="note">Bars compare skills with each other. Percentages are lower than reality because each posting is cut after 500 characters.</p>`;
     tiers.forEach(([label, list]) => {
       if (!list.length) return;
-      html += `<h3>${label}</h3>` + list.map(([s, p]) => skillRow(s, p)).join("");
+      html += `<h3>${label}</h3>` + list.map(([s, p]) => skillRow(s, p, topP)).join("");
     });
     html += countryTable(r.role, top.slice(0, 8).map((x) => x[0]));
     return html + "</div>";
   }
 
-  function skillRow(s, p) {
+  function skillRow(s, p, maxP) {
     const color = GROUP_COLORS[D.skill_group[s]] || "#64748b";
     const have = owned.has(s);
     return `<button class="skill-row ${have ? "have" : ""}" data-skill="${esc(s)}" aria-pressed="${have}">
       <span class="tick">${have ? "✓" : ""}</span>
       <span class="skill-name"><span class="dot" style="background:${color}"></span>${esc(s)}</span>
-      <span class="skill-bar"><span style="width:${p.toFixed(0)}%;background:${color}"></span></span>
+      <span class="skill-bar"><span style="width:${((p / maxP) * 100).toFixed(0)}%;background:${color}"></span></span>
       <span class="pct">${p.toFixed(0)}%</span>
     </button>`;
   }

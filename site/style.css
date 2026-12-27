@@ -126,6 +126,7 @@ section { margin-bottom: 22px; }
 .role-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
 .role-body h3 { margin: 16px 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .match { margin-top: 12px; font-size: 0.92rem; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: 0.8rem; }
 .skill-row {
   display: grid;
   grid-template-columns: 22px 150px minmax(0, 1fr) 44px;

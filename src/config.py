@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # JOBS_DB lets tests use a temporary database instead of the real one
 DB_PATH = Path(os.getenv("JOBS_DB") or ROOT / "data" / "jobs.db")
-SITE_DATA = ROOT / "site" / "data.json"
+SITE_DATA = Path(os.getenv("SITE_DATA") or ROOT / "site" / "data.json")
 
 # Adzuna country code -> display name
 COUNTRIES = {

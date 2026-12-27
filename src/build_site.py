@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from config import COUNTRIES, SITE_DATA
 from db import connect
+from roles import match_role
 from skills import SKILL_GROUP
 
 SKILLS_WITH_TREND = 40  # keep weekly counts for the most requested skills
@@ -24,7 +25,16 @@ def build():
     # Demo postings are only used while there is no real data
     has_real = con.execute("SELECT 1 FROM jobs WHERE source != 'demo' LIMIT 1").fetchone()
     where = "WHERE source != 'demo'" if has_real else ""
-    rows = con.execute(f"SELECT source, job_id, country, role, created FROM jobs {where}").fetchall()
+    rows = []
+    skipped = 0
+    for source, job_id, country, _stored_role, created, title in con.execute(
+        f"SELECT source, job_id, country, role, created, title FROM jobs {where}"
+    ).fetchall():
+        role = match_role(title)  # decided here, so better rules apply to old postings too
+        if role is None:
+            skipped += 1  # title is unrelated to our roles (the search returned it by accident)
+            continue
+        rows.append((source, job_id, country, role, created))
     skill_rows = con.execute(f"SELECT source, job_id, skill FROM job_skills {where}").fetchall()
 
     skills_of = defaultdict(list)
@@ -86,7 +96,8 @@ def build():
     }
     SITE_DATA.parent.mkdir(parents=True, exist_ok=True)
     SITE_DATA.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
-    print(f"Wrote {SITE_DATA} ({sum(totals.values())} postings, {len(data['roles'])} roles, demo={data['demo']})")
+    print(f"Wrote {SITE_DATA} ({sum(totals.values())} postings, {len(data['roles'])} roles, "
+          f"{skipped} unrelated postings left out, demo={data['demo']})")
 
 
 if __name__ == "__main__":
