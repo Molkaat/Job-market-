@@ -40,7 +40,7 @@ _RULES = [
     ("Hugging Face", "Generative AI", r"hugging ?face", False),
     ("Vector Databases", "Generative AI", r"vector (?:database|db|store)s?|pinecone|faiss|milvus|weaviate|qdrant|chroma", False),
     ("Diffusion Models", "Generative AI", r"diffusion models?|stable diffusion|\bGANs?\b", False),
-    ("LLM APIs", "Generative AI", r"openai|gpt-?[34]|chatgpt|claude|gemini", False),
+    ("LLM APIs", "Generative AI", r"openai|gpt-?[34]|chatgpt|gemini", False),
     # MLOps and cloud
     ("AWS", "MLOps and Cloud", r"aws|amazon web services|sagemaker", False),
     ("Azure", "MLOps and Cloud", r"azure", False),
