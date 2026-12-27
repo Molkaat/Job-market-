@@ -41,6 +41,8 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git add data/jobs.db site/data.json
           git diff --staged --quiet || git commit -m "Daily data update"
+          # If someone pushed while this run was working, catch up first
+          git pull --rebase origin main
           git push
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
